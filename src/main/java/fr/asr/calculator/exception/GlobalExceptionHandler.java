@@ -35,7 +35,6 @@ public class GlobalExceptionHandler {
         InternalException.class,
         CadenceException.class,
         CalculateException.class,
-        AuthException.class,
         ProfileException.class,
         EstimateException.class,
         ExportException.class
@@ -50,6 +49,19 @@ public class GlobalExceptionHandler {
                 .timestamp(System.currentTimeMillis())
                 .build();
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(AuthException.class)
+    public ResponseEntity<ErrorResponseDTO> handleAuthException(@NotNull AuthException exception) {
+        log.warn("Authentication failed: {}", exception.getExceptionType());
+
+        ErrorResponseDTO error = ErrorResponseDTO.builder()
+                .status(HttpStatus.UNAUTHORIZED.value())
+                .error(exception.getExceptionType())
+                .details(exception.getDebugInfo())
+                .timestamp(System.currentTimeMillis())
+                .build();
+        return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
